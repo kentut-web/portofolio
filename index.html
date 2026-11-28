@@ -1,165 +1,377 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portofolio pribadi saya">
-    <title>Portofolio | Personal Website</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hendriansyah Rusdi — Portofolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('has-reveal');
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReduced) {
+        root.classList.add('is-loading');
+      }
+      try {
+        var savedTheme = localStorage.getItem('portfolio-theme-v2');
+        var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'dark';
+        root.setAttribute('data-theme', theme);
+      } catch (e) {
+        root.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- ANIMASI LOADING MINIMALIS SAAT WEB DIBUKA -->
+  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Memuat portofolio">
+    <div class="loader-minimal">
+      <div class="loader-name">Hendriansyah Rusdi</div>
+      <div class="loader-caption">PORTFOLIO LOADING</div>
+      <div class="loader-track">
+        <div class="loader-bar" id="loaderBar"></div>
+      </div>
+    </div>
+  </div>
 
-    <header class="navbar">
-        <a href="#home" class="logo">Porto<span>.</span></a>
+  <!-- BACKGROUND LUAR ANGKASA & METEOR BERJATUHAN -->
+  <canvas class="space-canvas" id="spaceCanvas" aria-hidden="true"></canvas>
 
-        <nav>
-            <a href="#home">Home</a>
-            <a href="#about">Tentang</a>
-            <a href="#skills">Keahlian</a>
-            <a href="#projects">Proyek</a>
-            <a href="#contact">Kontak</a>
-        </nav>
+  <div class="noise-overlay"></div>
+  <!-- Tali Lanyard Dinamis Sampai Tepi Atas -->
+  <svg class="lanyard-rope" id="lanyardRope" aria-hidden="true">
+    <path id="ropeMain" d="" fill="none" />
+  </svg>
+  <main class="container" id="home">
+    <!-- DASHBOARD NAVIGASI -->
+    <header class="dashboard-header" data-reveal="hero" style="--reveal-delay: 0ms">
+      <nav class="dashboard-nav" aria-label="Navigasi portofolio">
+        <a href="#home" class="dash-brand">HR<span>//</span>26</a>
+        <div class="dash-links" id="dashLinks">
+          <a href="#home" class="dash-link is-active" data-section="home">Home</a>
+          <a href="#tentang" class="dash-link" data-section="tentang">About</a>
+          <a href="#portofolio" class="dash-link" data-section="portofolio">Portofolio</a>
+          <a href="#kontak" class="dash-link" data-section="kontak">Kontak</a>
+        </div>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Aktifkan mode gelap" aria-pressed="false">
+          <span class="theme-toggle-icon" id="themeIcon" aria-hidden="true"></span>
+          <span class="theme-toggle-label" id="themeLabel">DARK</span>
+        </button>
+      </nav>
     </header>
 
-    <main>
-        <section class="hero" id="home">
-            <div class="hero-content">
-                <p class="greeting">HALO, SELAMAT DATANG 👋</p>
+    <!-- BAGIAN 1: HERO & ID CARD INTERAKTIF -->
+    <section class="hero-grid">
+      <div class="intro-box">
+        <div class="hero-topbar" data-reveal="hero" style="--reveal-delay: 40ms">
+          <div class="status-pill">
+            <span class="dot"></span> Tersedia untuk Kolaborasi
+          </div>
+        </div>
+        <h1 data-reveal="hero" style="--reveal-delay: 70ms">Halo, saya<br><span>Hendriansyah Rusdi.</span></h1>
+        <p class="subtitle" data-reveal="hero" style="--reveal-delay: 140ms">
+          Merangkai baris kode seperti merangkai nada. Kadang di layar, kadang di senar gitar, dan selalu dengan rasa penasaran.
+        </p>
 
-                <h1>Saya <span>Hendriansyah</span></h1>
+        <div class="edu-timeline" data-reveal="hero" style="--reveal-delay: 210ms">
+          <div class="edu-item">
+            <span class="year">Sekarang</span>
+            <strong>SMAN 1 Gunung Kencana</strong>
+          </div>
+          <div class="edu-item">
+            <span class="year">Lulus 2024</span>
+            <strong>Mathla'ul Anwar</strong>
+          </div>
+        </div>
 
-                <h2>Saya seorang <span id="typing"></span></h2>
+        <!-- Ganti username, email, dan nomor WhatsApp sesuai milik Anda -->
+        <div class="social-links" data-reveal="hero" style="--reveal-delay: 280ms">
+          <a href="https://github.com/kentut-web" target="_blank" rel="noopener noreferrer" class="social-btn">
+            GitHub <span>&nearr;</span>
+          </a>
+          <a href="https://www.instagram.com/ditoel_maliknoel?gwpx=MWlqcjNzYW80MnVobQ==" target="_blank" rel="noopener noreferrer" class="social-btn">
+            Instagram <span>&nearr;</span>
+          </a>
+          <a href="https://wa.me/6285778152938" target="_blank" rel="noopener noreferrer" class="social-btn social-btn--primary">
+            WhatsApp <span>&nearr;</span>
+          </a>
+          <a href="#kontak" class="social-btn">
+            Kontak Lain <span>&darr;</span>
+          </a>
+        </div>
+      </div>
 
-                <p class="description">
-                    Saya sedang belajar dan mengembangkan kemampuan
-                    di bidang teknologi, desain, dan pengembangan website.
-                    Selamat datang di website portofolio pribadi saya.
-                </p>
+      <!-- KARTU ID CARD 3D & TALI INTERAKTIF -->
+      <div class="id-card-wrapper" id="cardStage" data-reveal="hero" style="--reveal-delay: 140ms">
 
-                <div class="hero-buttons">
-                    <a href="#projects" class="btn primary">Lihat Proyek</a>
-                    <a href="#contact" class="btn secondary">Hubungi Saya</a>
-                </div>
+
+        <!-- Grup yang ikut ditarik (Pengait + ID Card) -->
+        <div class="card-rig" id="cardRig">
+          <div class="lanyard-hook" id="lanyardHook"></div>
+          <div class="id-card" id="idCard">
+            <div class="card-glare" id="cardGlare"></div>
+            <div class="card-top">
+              <span class="mono-tag">PASS // 2026</span>
+              <span class="mono-tag">ID-HR01</span>
             </div>
-
-            <div class="hero-image">
-                <div class="profile-circle">
-                    <span>H</span>
-                </div>
+            <div class="photo-frame">
+              <img src="foto/WhatsApp Image 2026-11-25 at 08.36.21.jpeg" alt="Foto Hendriansyah Rusdi" onerror="this.src='https://placehold.co/400x450/18181b/fafafa?text=Foto+Profil'">
             </div>
-        </section>
+           <div class="barcode-box">
+  <svg id="barcode" aria-label="Barcode ID-HR01"></svg>
+  <div class="barcode-meta">
+    <span>HR01 &bull; 2026</span>
+    <span>0042 1987 3310</span>
+  </div>
+</div>
+          </div>
+        </div>
+      </div>
 
-        <section class="about section" id="about">
-            <p class="section-label">KENALI SAYA</p>
-            <h2 class="section-title">Tentang <span>Saya</span></h2>
+    </section>
 
-            <div class="about-card">
-                <p>
-                    Halo! Nama saya Hendriansyah. Saya memiliki ketertarikan
-                    terhadap dunia teknologi dan pengembangan website.
-                    Saat ini saya sedang mempelajari HTML, CSS, JavaScript,
-                    serta berbagai teknologi lainnya.
-                </p>
-                <p>
-                    Saya percaya bahwa kemampuan hebat dimulai dari
-                    rasa ingin tahu, kemauan belajar, dan keberanian
-                    untuk mencoba hal baru.
-                </p>
+    <!-- BAGIAN 2: TENTANG SAYA (ABOUT ME) -->
+    <section class="about-section" id="tentang">
+      <div class="works-header" data-reveal>
+        <h3 class="section-label">01 // TENTANG SAYA</h3>
+        <span class="mono-hint">Profil singkat &amp; fokus belajar</span>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-bio" data-reveal style="--reveal-delay: 0ms">
+          <span class="mono-index">[ABOUT ME]</span>
+          <h4>Pelajar, Pengulik Kode, dan Penikmat Nada.</h4>
+          <p>
+            Saya Hendriansyah Rusdi, pelajar di SMAN 1 Gunung Kencana yang senang membangun proyek web interaktif serta bereksperimen dengan mikrokontroler dan otomasi IoT.
+          </p>
+          <p>
+            Di luar layar, saya menikmati permainan strategi dan memetik gitar akustik—dua kebiasaan yang melatih ketekunan, ritme, dan rasa penasaran dalam memecahkan masalah.
+          </p>
+        </div>
+
+        <div class="about-facts" data-reveal style="--reveal-delay: 100ms">
+          <div class="about-facts-header">
+            <span class="mono-tag">RINGKASAN PROFIL</span>
+            <span class="mono-tag">ID-HR01</span>
+          </div>
+          <dl class="facts-list">
+            <div class="fact-row">
+              <dt>Domisili</dt>
+              <dd>Gunung Kencana, Banten</dd>
             </div>
-        </section>
-
-        <section class="skills section" id="skills">
-            <p class="section-label">KEMAMPUAN SAYA</p>
-            <h2 class="section-title">Keahlian <span>Saya</span></h2>
-
-            <div class="skills-grid">
-                <div class="skill-card">
-                    <div class="skill-icon">🌐</div>
-                    <h3>HTML</h3>
-                    <p>Membangun struktur halaman website.</p>
-                </div>
-
-                <div class="skill-card">
-                    <div class="skill-icon">🎨</div>
-                    <h3>CSS</h3>
-                    <p>Mendesain tampilan website yang menarik.</p>
-                </div>
-
-                <div class="skill-card">
-                    <div class="skill-icon">⚡</div>
-                    <h3>JavaScript</h3>
-                    <p>Membuat website lebih interaktif.</p>
-                </div>
-
-                <div class="skill-card">
-                    <div class="skill-icon">📱</div>
-                    <h3>Responsive Design</h3>
-                    <p>Membuat website nyaman di berbagai perangkat.</p>
-                </div>
+            <div class="fact-row">
+              <dt>Pendidikan</dt>
+              <dd>SMAN 1 Gunung Kencana</dd>
             </div>
-        </section>
-
-        <section class="projects section" id="projects">
-            <p class="section-label">HASIL KARYA</p>
-            <h2 class="section-title">Proyek <span>Saya</span></h2>
-
-            <div class="projects-grid">
-                <article class="project-card">
-                    <div class="project-image">💻</div>
-                    <div class="project-info">
-                        <h3>Website Portofolio</h3>
-                        <p>Website pribadi dengan desain dark modern.</p>
-                        <span>HTML • CSS • JavaScript</span>
-                    </div>
-                </article>
-
-                <article class="project-card">
-                    <div class="project-image">📋</div>
-                    <div class="project-info">
-                        <h3>Aplikasi Absensi</h3>
-                        <p>Konsep aplikasi pencatatan kehadiran sederhana.</p>
-                        <span>Web Development</span>
-                    </div>
-                </article>
-
-                <article class="project-card">
-                    <div class="project-image">🚀</div>
-                    <div class="project-info">
-                        <h3>Proyek Berikutnya</h3>
-                        <p>Tempat untuk menampilkan karya terbaru saya.</p>
-                        <span>Coming Soon</span>
-                    </div>
-                </article>
+            <div class="fact-row">
+              <dt>Fokus Utama</dt>
+              <dd>Web Dev &amp; Embedded / IoT</dd>
             </div>
-        </section>
+            <div class="fact-row">
+              <dt>Minat Lain</dt>
+              <dd>Gaming &amp; Gitar Akustik</dd>
+            </div>
+            <div class="fact-row">
+              <dt>Status</dt>
+              <dd>Terbuka untuk kolaborasi</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
 
-        <section class="contact section" id="contact">
-            <p class="section-label">MARI TERHUBUNG</p>
-            <h2 class="section-title">Hubungi <span>Saya</span></h2>
+    <!-- BAGIAN 3: HOBI & MINAT -->
+    <section class="hobbies-section">
+      <h3 class="section-label" data-reveal>02 // MINAT &amp; AKTIVITAS</h3>
+      <div class="bento-hobbies">
+        <div class="bento-card" data-reveal style="--reveal-delay: 0ms">
+          <span class="mono-index">[01]</span>
+          <h4>Programming</h4>
+          <p>Mengubah ide liar jadi proyek web yang bisa diklik, dari eksperimen logika sampai gadget rakitan sendiri.</p>
+        </div>
+        <div class="bento-card" data-reveal style="--reveal-delay: 90ms">
+          <span class="mono-index">[02]</span>
+          <h4>Gaming</h4>
+          <p>Tempat strategi diasah, refleks diuji, dan rasa penasaran berkeliaran bebas.</p>
+        </div>
+        <div class="bento-card" data-reveal style="--reveal-delay: 180ms">
+          <span class="mono-index">[03]</span>
+          <h4>Bermain Gitar</h4>
+          <p>Saat mata lelah menatap layar, gitar akustik jadi tempat pulang dan akor jadi bahasa yang menenangkan.</p>
+        </div>
+      </div>
+    </section>
 
-            <p class="contact-description">
-                Punya pertanyaan, ide, atau ingin bekerja sama?
-                Silakan hubungi saya melalui WhatsApp.
-            </p>
+    <!-- BAGIAN 4: GALERI HASIL KARYA -->
+    <section class="works-section" id="portofolio">
+      <div class="works-header" data-reveal>
+        <h3 class="section-label">03 // ARSIP HASIL KARYA</h3>
+        <span class="mono-hint">Klik kartu untuk memperbesar foto</span>
+      </div>
 
-            <a class="btn primary whatsapp"
-               href="https://wa.me/6288991628598?text=Halo%2C%20saya%20tertarik%20dengan%20portofolio%20kamu."
-               target="_blank"
-               rel="noopener noreferrer">
-                Hubungi WhatsApp ↗
+      <div class="works-grid">
+        <article class="work-card" data-reveal style="--reveal-delay: 0ms" data-title="Sistem Absensi RFID Pintar" data-desc="Perangkat pencatat kehadiran berbasis mikrokontroler dengan layar OLED dan umpan balik suara." data-img="assets/karya-1.jpg">
+          <div class="work-img-box">
+            <img src="foto/WhatsApp Image 2026-11-25 at 08.36.18.jpeg" alt="Karya 1" onerror="this.src='https://placehold.co/600x400/e4e4e7/18181b?text=Foto+Karya+1'">
+          </div>
+          <div class="work-meta">
+            <span class="work-tag">Hardware / IoT</span>
+            <h4>Sistem Absensi RFID Pintar</h4>
+          </div>
+        </article>
+
+        <article class="work-card" data-reveal style="--reveal-delay: 90ms" data-title="Mini Game Web Dua Tombol" data-desc="Permainan interaktif berbasis jaringan lokal menggunakan kontrol tombol fisik." data-img="assets/karya-2.jpg">
+          <div class="work-img-box">
+            <img src="assets/karya-2.jpg" alt="Karya 2" onerror="this.src='https://placehold.co/600x400/e4e4e7/18181b?text=Foto+Karya+2'">
+          </div>
+          <div class="work-meta">
+            <span class="work-tag">Web &amp; Embedded</span>
+            <h4>Mini Game Web Dua Tombol</h4>
+          </div>
+        </article>
+
+        <article class="work-card" data-reveal style="--reveal-delay: 180ms" data-title="Kontroler Lampu Relay IoT" data-desc="Sakelar pintar jarak jauh melalui antarmuka ponsel pintar." data-img="assets/karya-3.jpg">
+          <div class="work-img-box">
+            <img src="assets/karya-3.jpg" alt="Karya 3" onerror="this.src='https://placehold.co/600x400/e4e4e7/18181b?text=Foto+Karya+3'">
+          </div>
+          <div class="work-meta">
+            <span class="work-tag">Automation</span>
+            <h4>Kontroler Lampu Relay IoT</h4>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BAGIAN 5: KOTAK SARAN & LAMPIRAN FOTO -->
+    <section class="feedback-section" id="saran">
+      <div class="works-header" data-reveal>
+        <h3 class="section-label">04 // SARAN &amp; MASUKAN</h3>
+        <span class="mono-hint">Boleh sertakan foto referensi atau catatan</span>
+      </div>
+
+      <div class="feedback-layout">
+        <form class="feedback-form" id="feedbackForm" data-reveal style="--reveal-delay: 0ms">
+          <div class="field-group">
+            <label for="senderName">Nama / Panggilan</label>
+            <input type="text" id="senderName" name="senderName" placeholder="Contoh: Raka" required>
+          </div>
+
+          <div class="field-group">
+            <label for="senderNote">Saran atau Komentar</label>
+            <textarea id="senderNote" name="senderNote" rows="3" placeholder="Tulis masukan singkat untuk tampilan atau proyek Anda..." required></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="senderPhoto">Lampiran Foto (Opsional, maks. 2 MB)</label>
+            <input type="file" id="senderPhoto" name="senderPhoto" accept="image/*">
+            <div class="preview-box" id="previewBox" hidden>
+              <img id="photoPreview" src="" alt="Pratinjau foto saran">
+              <button type="button" class="remove-photo-btn" id="removePhotoBtn">Hapus Foto</button>
+            </div>
+          </div>
+
+          <button type="submit" class="social-btn social-btn--primary submit-feedback-btn">
+            Kirim Saran <span>&nearr;</span>
+          </button>
+          <p class="form-status" id="formStatus" aria-live="polite"></p>
+        </form>
+
+        <div class="feedback-list-box" data-reveal style="--reveal-delay: 100ms">
+          <div class="feedback-list-header">
+            <span class="mono-tag">CATATAN MASUK</span>
+            <span class="mono-tag" id="feedbackCount">0 ITEM</span>
+          </div>
+          <div class="feedback-list" id="feedbackList">
+            <p class="empty-feedback" id="emptyFeedback">Belum ada saran yang dikirim di sesi ini.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 6: KONTAK & TAUTAN LAINNYA -->
+    <section class="contact-section" id="kontak">
+      <div class="works-header" data-reveal>
+        <h3 class="section-label">05 // KONTAK &amp; TAUTAN</h3>
+        <span class="mono-hint">Pilih jalur komunikasi yang paling nyaman</span>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-highlight" data-reveal style="--reveal-delay: 0ms">
+          <span class="mono-index">[TERHUBUNG]</span>
+          <h4>Punya ide proyek atau sekadar ingin berdiskusi?</h4>
+          <p>
+            Silakan hubungi saya lewat email atau kanal sosial di samping untuk kolaborasi web, eksperimen IoT, maupun berbagi referensi.
+          </p>
+          <!-- Ganti alamat email sesuai milik Anda -->
+          <div class="contact-email-actions">
+            <a href="mailto:hendriansyah.rusdi@example.com" class="social-btn social-btn--primary" id="emailDirectLink">
+              Kirim Email <span>&nearr;</span>
             </a>
-        </section>
-    </main>
+            <button type="button" class="social-btn" id="copyEmailBtn" data-email="hendriansyah.rusdi@example.com">
+              Salin Email
+            </button>
+          </div>
+          <p class="copy-status" id="copyEmailStatus" aria-live="polite"></p>
+        </div>
 
-    <footer>
-        <p>© 2026 Hendriansyah. Dibuat dengan ❤️ dan semangat belajar.</p>
+        <!-- Ganti username/tautan kontak lain di bawah ini sesuai milik Anda -->
+        <div class="contact-channels" data-reveal style="--reveal-delay: 100ms">
+          <a href="https://wa.me/6285778152938" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <span class="contact-card-type">CHAT LANGSUNG</span>
+            <strong>WhatsApp <span>&nearr;</span></strong>
+            <span class="contact-card-handle">+62 857-7815-2938</span>
+          </a>
+          <a href="https://github.com/kentut-web" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <span class="contact-card-type">KODE &amp; REPO</span>
+            <strong>GitHub <span>&nearr;</span></strong>
+            <span class="contact-card-handle">@kentut-web</span>
+          </a>
+          <a href="https://www.instagram.com/ditoel_maliknoel?gwpx=MWlqcjNzYW80MnVobQ==" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <span class="contact-card-type">SOSIAL MEDIA</span>
+            <strong>Instagram <span>&nearr;</span></strong>
+            <span class="contact-card-handle">@ditoel_maliknoel</span>
+          </a>
+          <a href="https://t.me/username_anda" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <span class="contact-card-type">PESAN CEPAT</span>
+            <strong>Telegram <span>&nearr;</span></strong>
+            <span class="contact-card-handle">@username_anda</span>
+          </a>
+          <a href="https://www.linkedin.com/in/username-anda" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <span class="contact-card-type">JARINGAN</span>
+            <strong>LinkedIn <span>&nearr;</span></strong>
+            <span class="contact-card-handle">in/username-anda</span>
+          </a>
+          <a href="https://www.tiktok.com/@username_anda" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <span class="contact-card-type">VIDEO &amp; KARYA</span>
+            <strong>TikTok <span>&nearr;</span></strong>
+            <span class="contact-card-handle">@username_anda</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer data-reveal>
+      <span>&copy; 2026 Hendriansyah Rusdi</span>
+      <span class="mono-tag">SMAN 1 GUNUNG KENCANA</span>
     </footer>
+  </main>
 
-    <script src="script.js"></script>
+  <!-- MODAL LIGHTBOX UNTUK FOTO KARYA -->
+  <div class="modal" id="workModal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModal">&times; Tutup</button>
+      <img id="modalImg" src="" alt="Preview Karya">
+      <div class="modal-info">
+        <h3 id="modalTitle">Judul Karya</h3>
+        <p id="modalDesc">Deskripsi karya.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
-
