@@ -6,56 +6,105 @@ const idCard = document.getElementById('idCard');
 const glare = document.getElementById('cardGlare');
 const ropeMain = document.getElementById('ropeMain');
 const ropeShadow = document.getElementById('ropeShadow');
+const ropeEdge = document.getElementById('ropeEdge');
+const ropeHighlight = document.getElementById('ropeHighlight');
+const ropeStitch = document.getElementById('ropeStitch');
+const ropeEndAccent = document.getElementById('ropeEndAccent');
+const ropeTextPath = document.getElementById('ropeTextPath');
 
 if (cardStage && cardRig && idCard) {
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   let isDragging = false;
   let startX = 0;
   let startY = 0;
 
   // Posisi & kecepatan pegas (spring physics)
-  let posX = 0;
-  let posY = 0;
+  let posX = prefersReduced ? 0 : 24;
+  let posY = prefersReduced ? 0 : -95;
   let velX = 0;
   let velY = 0;
   let tiltX = 0;
   let tiltY = 0;
+  let entranceTiltX = prefersReduced ? 0 : 12;
+  let entranceTiltY = prefersReduced ? 0 : -16;
+  let waitingForReveal = !prefersReduced;
+  let lastDocW = 0;
+  let lastDocH = 0;
 
   const stiffness = 0.12; // Kekakuan tali saat memantul kembali
   const damping = 0.78;   // Redaman ayunan
+  const clampEl = lanyardHook ? (lanyardHook.querySelector('.lanyard-clamp') || lanyardHook) : null;
 
-function updateRope() {
+  function triggerCardEntrance() {
+    if (prefersReduced || !waitingForReveal) return;
+    waitingForReveal = false;
+    velX = -4.2;
+    velY = 2.8;
+    idCard.classList.add('is-entering');
+    setTimeout(() => {
+      idCard.classList.remove('is-entering');
+    }, 1400);
+  }
+
+  window.addEventListener('portfolio:reveal-hero', () => {
+    setTimeout(triggerCardEntrance, 120);
+  }, { once: true });
+
+  function updateRope() {
     const ropeSvg = document.getElementById('lanyardRope');
     if (!ropeSvg || !ropeMain || !lanyardHook) return;
 
     const docW = document.documentElement.scrollWidth;
     const docH = document.documentElement.scrollHeight;
-    ropeSvg.setAttribute('viewBox', `0 0 ${docW} ${docH}`);
+    if (docW !== lastDocW || docH !== lastDocH) {
+      lastDocW = docW;
+      lastDocH = docH;
+      ropeSvg.setAttribute('viewBox', `0 0 ${docW} ${docH}`);
+    }
 
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
 
     const stageRect = cardStage.getBoundingClientRect();
-    const hookRect = lanyardHook.getBoundingClientRect();
+    const hookRect = (clampEl || lanyardHook).getBoundingClientRect();
 
     // Jangkar di bagian paling atas halaman dokumen (ikut tergulung saat scroll)
     const anchorX = stageRect.left + scrollX + stageRect.width / 2;
     const anchorY = 0;
 
-    // Titik sambung di tengah pengait kartu dalam koordinat dokumen
+    // Titik sambung di bagian atas pengait logam dalam koordinat dokumen
     const hookX = hookRect.left + scrollX + hookRect.width / 2;
-    const hookY = hookRect.top + scrollY + hookRect.height * 0.55;
+    const hookY = hookRect.top + scrollY + 3;
 
     // Lengkungan natural saat kartu digeser
-    const slackY = Math.max(14, (hookY - anchorY) * 0.12);
-    const midX = (anchorX + hookX) / 2 + posX * 0.2;
+    const slackY = Math.max(12, (hookY - anchorY) * 0.08);
+    const midX = (anchorX + hookX) / 2 + posX * 0.22;
     const midY = (anchorY + hookY) / 2 + slackY + Math.max(0, posY * 0.1);
 
     const dMain = `M ${anchorX} ${anchorY} Q ${midX} ${midY}, ${hookX} ${hookY}`;
     ropeMain.setAttribute('d', dMain);
+    if (ropeShadow) ropeShadow.setAttribute('d', dMain);
+    if (ropeEdge) ropeEdge.setAttribute('d', dMain);
+    if (ropeHighlight) ropeHighlight.setAttribute('d', dMain);
+    if (ropeStitch) ropeStitch.setAttribute('d', dMain);
+
+    if (ropeEndAccent) {
+      const endAngle = Math.atan2(hookY - midY, hookX - midX) * (180 / Math.PI) - 90;
+      ropeEndAccent.setAttribute('transform', `translate(${hookX.toFixed(1)}, ${hookY.toFixed(1)}) rotate(${endAngle.toFixed(2)})`);
+    }
+
+    if (ropeTextPath && typeof ropeMain.getTotalLength === 'function') {
+      const totalLen = ropeMain.getTotalLength();
+      if (totalLen > 0) {
+        ropeTextPath.setAttribute('startOffset', `${Math.max(36, totalLen - 38).toFixed(1)}`);
+      }
+    }
   }
 
   function animateCard() {
-    if (!isDragging) {
+    if (!isDragging && !waitingForReveal) {
       // Tarik kembali ke posisi awal (0, 0) dengan efek pegas
       const forceX = -posX * stiffness;
       const forceY = -posY * stiffness;
@@ -74,12 +123,20 @@ function updateRope() {
         posY = 0;
         velY = 0;
       }
+
+      if (Math.abs(entranceTiltX) > 0.05 || Math.abs(entranceTiltY) > 0.05) {
+        entranceTiltX *= 0.91;
+        entranceTiltY *= 0.91;
+      } else {
+        entranceTiltX = 0;
+        entranceTiltY = 0;
+      }
     }
 
     // Kartu sedikit berayun miring mengikuti tarikan ke kiri/kanan
     const swingAngle = Math.max(-18, Math.min(18, posX * 0.08));
     cardRig.style.transform = `translate3d(${posX}px, ${posY}px, 0) rotate(${swingAngle}deg)`;
-    idCard.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+    idCard.style.transform = `rotateX(${tiltX + entranceTiltX}deg) rotateY(${tiltY + entranceTiltY}deg)`;
 
     updateRope();
     requestAnimationFrame(animateCard);
@@ -87,6 +144,10 @@ function updateRope() {
 
   // Mulai tekan & tarik (mendukung Mouse & Layar Sentuh HP)
   cardRig.addEventListener('pointerdown', (e) => {
+    waitingForReveal = false;
+    entranceTiltX = 0;
+    entranceTiltY = 0;
+    idCard.classList.remove('is-entering');
     isDragging = true;
     cardRig.classList.add('is-dragging');
     cardRig.setPointerCapture(e.pointerId);
@@ -365,6 +426,7 @@ feedbackForm.addEventListener('submit', (e) => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         heroTargets.forEach(revealElement);
+        window.dispatchEvent(new CustomEvent('portfolio:reveal-hero'));
       });
     });
 

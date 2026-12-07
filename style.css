@@ -16,6 +16,17 @@
   --orange-soft: rgba(255, 77, 0, 0.14);
   --shadow-color: #111116;
   --rope-color: #1B1B24;
+  --strap-edge: #14141D;
+  --strap-body: #1E1E2B;
+  --strap-highlight: #2A2A3B;
+  --strap-stitch: rgba(255, 255, 255, 0.14);
+  --strap-text: rgba(244, 244, 248, 0.92);
+  --strap-shadow: rgba(17, 17, 22, 0.22);
+  --clamp-top: #E3E6EE;
+  --clamp-mid: #B4BAC6;
+  --clamp-bot: #6B717E;
+  --clamp-border: rgba(255, 255, 255, 0.45);
+  --ring-light: #C8CDD8;
   --hook-bg: #2A2A36;
   --photo-bg: #D5D5DF;
   --glare-color: rgba(255, 255, 255, 0.5);
@@ -40,6 +51,17 @@
   --orange-soft: rgba(255, 92, 26, 0.18);
   --shadow-color: #020204;
   --rope-color: #8F8FA0;
+  --strap-edge: #11111A;
+  --strap-body: #1A1A27;
+  --strap-highlight: #26263A;
+  --strap-stitch: rgba(157, 107, 255, 0.24);
+  --strap-text: rgba(238, 238, 244, 0.9);
+  --strap-shadow: rgba(0, 0, 0, 0.55);
+  --clamp-top: #E6E9F0;
+  --clamp-mid: #9AA0AE;
+  --clamp-bot: #4D5260;
+  --clamp-border: rgba(255, 255, 255, 0.35);
+  --ring-light: #D4D8E2;
   --hook-bg: #2B2B38;
   --photo-bg: #171722;
   --glare-color: rgba(157, 107, 255, 0.18);
@@ -417,6 +439,7 @@ h1 span {
   align-items: center;
   perspective: 1000px;
   padding-top: 24px;
+  z-index: 25;
 }
 
 body {
@@ -430,17 +453,62 @@ body {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 30;
+  z-index: 20;
   overflow: visible;
 }
 
-#ropeMain {
-  stroke: var(--rope-color);
-  stroke-width: 9;
-  stroke-linecap: round;
+#ropeShadow {
+  stroke: var(--strap-shadow);
+  stroke-width: 30;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+#ropeEdge {
+  stroke: var(--strap-edge);
+  stroke-width: 26;
+  stroke-linecap: butt;
   stroke-linejoin: round;
   fill: none;
   transition: stroke 0.25s ease;
+}
+
+#ropeMain {
+  stroke: var(--strap-body);
+  stroke-width: 23;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+#ropeHighlight {
+  stroke: var(--strap-highlight);
+  stroke-width: 11;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  fill: none;
+  opacity: 0.65;
+  transition: stroke 0.25s ease;
+}
+
+#ropeStitch {
+  stroke: var(--strap-stitch);
+  stroke-width: 17;
+  stroke-dasharray: 3 4;
+  stroke-linecap: butt;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+.rope-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  fill: var(--strap-text);
+  user-select: none;
 }
 
 #ropePin {
@@ -469,27 +537,97 @@ body {
 }
 
 .lanyard-hook {
-  width: 36px;
-  height: 14px;
-  background: var(--hook-bg);
-  border-radius: 4px 4px 0 0;
-  margin-bottom: -4px;
-  z-index: 2;
-  transition: background-color 0.25s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 4;
+  margin-bottom: -13px;
+  pointer-events: none;
+}
+
+.lanyard-clamp {
+  position: relative;
+  width: 34px;
+  height: 15px;
+  border-radius: 4px 4px 3px 3px;
+  background: linear-gradient(90deg, var(--clamp-bot), var(--clamp-top) 32%, var(--clamp-mid) 60%, var(--clamp-bot));
+  border: 1px solid var(--clamp-border);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.lanyard-clamp::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 50%;
+  height: 1.5px;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 999px;
+}
+
+.lanyard-ring {
+  width: 16px;
+  height: 18px;
+  margin-top: -3px;
+  border-radius: 999px;
+  border: 3px solid var(--ring-light);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+  background: transparent;
 }
 
 .id-card {
-  width: 290px;
+  width: min(290px, calc(100vw - 48px));
   background: var(--surface);
   border: 1.5px solid var(--purple-border);
   border-radius: 16px;
-  padding: 18px;
+  padding: 16px 18px 18px;
   position: relative;
   overflow: hidden;
   box-shadow: 8px 8px 0px var(--shadow-color);
   transform-style: preserve-3d;
   cursor: grab;
   transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card-slot {
+  width: 34px;
+  height: 8px;
+  margin: -3px auto 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+.card-entrance-sheen {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, 0.22) 50%, transparent 64%);
+  transform: translateX(-120%);
+}
+
+@keyframes cardEntranceSheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-120%);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+.id-card.is-entering .card-entrance-sheen {
+  animation: cardEntranceSheen 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
 }
 
 .card-glare {
@@ -1178,6 +1316,10 @@ footer {
   .feedback-item--new {
     animation: none;
   }
+
+  .id-card.is-entering .card-entrance-sheen {
+    animation: none;
+  }
 }
 
 /* RESPONSIVE HP */
@@ -1187,8 +1329,13 @@ footer {
   .works-grid {
     grid-template-columns: 1fr;
   }
+  .hero-grid {
+    gap: 28px;
+  }
   .id-card-wrapper {
-    margin-top: 16px;
+    order: -1;
+    margin-top: 0;
+    padding-top: 56px;
   }
 }
 

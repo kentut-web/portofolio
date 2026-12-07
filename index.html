@@ -44,7 +44,18 @@
   <div class="noise-overlay"></div>
   <!-- Tali Lanyard Dinamis Sampai Tepi Atas -->
   <svg class="lanyard-rope" id="lanyardRope" aria-hidden="true">
+    <path id="ropeShadow" d="" fill="none" />
+    <path id="ropeEdge" d="" fill="none" />
     <path id="ropeMain" d="" fill="none" />
+    <path id="ropeHighlight" d="" fill="none" />
+    <path id="ropeStitch" d="" fill="none" />
+    <g id="ropeEndAccent" aria-hidden="true">
+      <polygon points="-11,-24 11,-32 11,-25 -11,-17" fill="var(--purple)" opacity="0.92" />
+      <polygon points="-11,-15 11,-23 11,-18 -11,-10" fill="var(--accent)" opacity="0.92" />
+    </g>
+    <text class="rope-label" dy="0.34em">
+      <textPath id="ropeTextPath" href="#ropeMain" startOffset="80%" text-anchor="end">HR//26 &bull; HENDRIANSYAH</textPath>
+    </text>
   </svg>
   <main class="container" id="home">
     <!-- DASHBOARD NAVIGASI -->
@@ -111,9 +122,14 @@
 
         <!-- Grup yang ikut ditarik (Pengait + ID Card) -->
         <div class="card-rig" id="cardRig">
-          <div class="lanyard-hook" id="lanyardHook"></div>
+          <div class="lanyard-hook" id="lanyardHook" aria-hidden="true">
+            <div class="lanyard-clamp"></div>
+            <div class="lanyard-ring"></div>
+          </div>
           <div class="id-card" id="idCard">
             <div class="card-glare" id="cardGlare"></div>
+            <div class="card-entrance-sheen" aria-hidden="true"></div>
+            <div class="card-slot" aria-hidden="true"></div>
             <div class="card-top">
               <span class="mono-tag">PASS // 2026</span>
               <span class="mono-tag">ID-HR01</span>
