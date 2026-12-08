@@ -21,8 +21,9 @@ if (cardStage && cardRig && idCard) {
   let startY = 0;
 
   // Posisi & kecepatan pegas (spring physics)
-  let posX = prefersReduced ? 0 : 24;
-  let posY = prefersReduced ? 0 : -95;
+  let posX = 0;
+  let posY = prefersReduced ? 0 : -(window.innerHeight + 400); // mulai di atas layar
+  let entranceStart = 0; // waktu mulai animasi jatuh + ayun
   let velX = 0;
   let velY = 0;
   let tiltX = 0;
@@ -40,8 +41,9 @@ if (cardStage && cardRig && idCard) {
   function triggerCardEntrance() {
     if (prefersReduced || !waitingForReveal) return;
     waitingForReveal = false;
-    velX = -4.2;
-    velY = 2.8;
+    velX = 0;
+    velY = 0;
+    entranceStart = performance.now();
     idCard.classList.add('is-entering');
     setTimeout(() => {
       idCard.classList.remove('is-entering');
@@ -103,14 +105,32 @@ if (cardStage && cardRig && idCard) {
     }
   }
 
-  function animateCard() {
-    if (!isDragging && !waitingForReveal) {
-      // Tarik kembali ke posisi awal (0, 0) dengan efek pegas
-      const forceX = -posX * stiffness;
-      const forceY = -posY * stiffness;
+  function animateCard(now) {
+    now = now || performance.now();
+    // Ayunan pendulum kiri-kanan yang meredam perlahan setelah kartu jatuh
+    let pendulum = 0;
+    if (entranceStart && !isDragging) {
+      const t = (now - entranceStart) / 1000;
+      if (t < 6) {
+        const ramp = Math.min(1, t / 0.45); // ayunan mulai setelah kartu mendarat
+        pendulum = 13 * ramp * Math.exp(-t * 0.75) * Math.sin(t * 3.6);
+      } else {
+        entranceStart = 0;
+      }
+    }
 
-      velX = (velX + forceX) * damping;
-      velY = (velY + forceY) * damping;
+    if (!isDragging && !waitingForReveal) {
+      // Saat jatuh pertama: pegas lebih lembut agar ada pantulan halus
+      const entering = entranceStart && now - entranceStart < 1600;
+      const k = entering ? 0.06 : stiffness;
+      const d = entering ? 0.76 : damping;
+
+      // Tarik kembali ke posisi awal (0, 0) dengan efek pegas
+      const forceX = -posX * k;
+      const forceY = -posY * k;
+
+      velX = (velX + forceX) * d;
+      velY = (velY + forceY) * d;
 
       posX += velX;
       posY += velY;
@@ -134,8 +154,9 @@ if (cardStage && cardRig && idCard) {
     }
 
     // Kartu sedikit berayun miring mengikuti tarikan ke kiri/kanan
-    const swingAngle = Math.max(-18, Math.min(18, posX * 0.08));
-    cardRig.style.transform = `translate3d(${posX}px, ${posY}px, 0) rotate(${swingAngle}deg)`;
+    const swingAngle = Math.max(-18, Math.min(18, posX * 0.08 + pendulum));
+    const swayX = pendulum * 2.2;
+    cardRig.style.transform = `translate3d(${posX + swayX}px, ${posY}px, 0) rotate(${swingAngle}deg)`;
     idCard.style.transform = `rotateX(${tiltX + entranceTiltX}deg) rotateY(${tiltY + entranceTiltY}deg)`;
 
     updateRope();
@@ -145,6 +166,7 @@ if (cardStage && cardRig && idCard) {
   // Mulai tekan & tarik (mendukung Mouse & Layar Sentuh HP)
   cardRig.addEventListener('pointerdown', (e) => {
     waitingForReveal = false;
+    entranceStart = 0;
     entranceTiltX = 0;
     entranceTiltY = 0;
     idCard.classList.remove('is-entering');
@@ -392,6 +414,7 @@ feedbackForm.addEventListener('submit', (e) => {
   const root = document.documentElement;
   const loader = document.getElementById('pageLoader');
   const loaderBar = document.getElementById('loaderBar');
+  const loaderPct = document.getElementById('loaderPct');
   const revealTargets = Array.from(document.querySelectorAll('[data-reveal]'));
 
   const prefersReduced =
@@ -461,12 +484,14 @@ feedbackForm.addEventListener('submit', (e) => {
     }, { once: true });
   }
 
-  const minDuration = 900;
-  const maxDuration = 2200;
+  const minDuration = 2600;
+  const maxDuration = 4000;
+  const stopMeteorShower = startLoaderMeteors();
   const startTime = performance.now();
 
   function finishLoader() {
     if (loaderBar) loaderBar.style.width = '100%';
+    if (loaderPct) loaderPct.textContent = '100%';
 
     setTimeout(() => {
       loader.classList.add('is-done');
@@ -474,8 +499,142 @@ feedbackForm.addEventListener('submit', (e) => {
       startScrollReveals();
       loader.addEventListener('transitionend', () => {
         loader.hidden = true;
+        stopMeteorShower();
       }, { once: true });
-    }, 150);
+    }, 350);
+  }
+
+  // Hujan meteor besar & cepat di layar loading
+  function startLoaderMeteors() {
+    const canvas = document.getElementById('loaderCanvas');
+    const flash = document.getElementById('loaderFlash');
+    if (!canvas) return () => {};
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return () => {};
+
+    let w = 0, h = 0, running = true, last = 0;
+    const meteors = [];
+    const stars = [];
+
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars.length = 0;
+      const n = Math.floor((w * h) / 9000);
+      for (let i = 0; i < n; i++) {
+        stars.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.2 + 0.3, a: Math.random() * 0.6 + 0.2 });
+      }
+    }
+
+    const palette = [
+      [157, 107, 255], // ungu
+      [196, 166, 255], // ungu muda
+      [255, 115, 56],  // oranye
+      [238, 238, 244], // putih
+    ];
+
+    function spawn(big) {
+      const angle = (58 + Math.random() * 14) * (Math.PI / 180);
+      const speed = big ? 30 + Math.random() * 12 : 20 + Math.random() * 14;
+      const roll = Math.random();
+      const color = roll < 0.55 ? palette[0] : roll < 0.75 ? palette[1] : roll < 0.92 ? palette[2] : palette[3];
+      meteors.push({
+        x: Math.random() * w * 1.1 - w * 0.05 - h * 0.35,
+        y: -60 - Math.random() * 120,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: big ? 420 + Math.random() * 260 : 180 + Math.random() * 220,
+        size: big ? 4.5 + Math.random() * 2.5 : 1.8 + Math.random() * 2,
+        color,
+        big,
+      });
+      if (big && flash) {
+        flash.style.setProperty('--fx', `${Math.min(95, Math.max(5, (meteors[meteors.length - 1].x / w) * 100 + 20))}%`);
+        flash.classList.add('is-on');
+        setTimeout(() => flash.classList.remove('is-on'), 90);
+      }
+    }
+
+    function frame(now) {
+      if (!running) return;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const s of stars) {
+        ctx.fillStyle = `rgba(220, 220, 232, ${s.a * (0.7 + 0.3 * Math.sin(now / 400 + s.x))})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (now - last > 110) {
+        spawn(Math.random() < 0.28);
+        last = now;
+      }
+
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        const n = Math.hypot(m.vx, m.vy);
+        const tx = m.x - (m.vx / n) * m.len;
+        const ty = m.y - (m.vy / n) * m.len;
+        const [r, g, b] = m.color;
+
+        // ekor bercahaya (lebar)
+        const glow = ctx.createLinearGradient(m.x, m.y, tx, ty);
+        glow.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.45)`);
+        glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = m.size * 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        // inti ekor (terang)
+        const core = ctx.createLinearGradient(m.x, m.y, tx, ty);
+        core.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        core.addColorStop(0.25, `rgba(${r}, ${g}, ${b}, 0.85)`);
+        core.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        ctx.strokeStyle = core;
+        ctx.lineWidth = m.size;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        // kepala meteor
+        const head = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.size * 5);
+        head.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        head.addColorStop(0.25, `rgba(${r}, ${g}, ${b}, 0.9)`);
+        head.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        ctx.fillStyle = head;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.size * 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (tx > w + 50 || ty > h + 50) meteors.splice(i, 1);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      requestAnimationFrame(frame);
+    }
+
+    size();
+    window.addEventListener('resize', size);
+    spawn(true);
+    requestAnimationFrame(frame);
+
+    return () => {
+      running = false;
+      window.removeEventListener('resize', size);
+    };
   }
 
   function stepLoader(now) {
@@ -486,6 +645,7 @@ feedbackForm.addEventListener('submit', (e) => {
     const pct = canComplete ? Math.round(eased * 100) : Math.min(92, Math.round(eased * 92));
 
     if (loaderBar) loaderBar.style.width = `${pct}%`;
+    if (loaderPct) loaderPct.textContent = `${pct}%`;
 
     if (rawProgress >= 1 && canComplete) {
       finishLoader();
@@ -565,12 +725,12 @@ feedbackForm.addEventListener('submit', (e) => {
 
   function getToneRgba(tone, alpha, dark) {
     if (tone === 'purple') {
-      return dark ? `rgba(167, 139, 250, ${alpha})` : `rgba(109, 40, 217, ${alpha * 0.75})`;
+      return dark ? `rgba(167, 139, 250, ${alpha})` : `rgba(150, 150, 150, ${alpha * 0.5})`;
     }
     if (tone === 'orange') {
-      return dark ? `rgba(255, 115, 56, ${alpha})` : `rgba(255, 77, 0, ${alpha * 0.7})`;
+      return dark ? `rgba(255, 115, 56, ${alpha})` : `rgba(150, 150, 150, ${alpha * 0.5})`;
     }
-    return dark ? `rgba(220, 220, 232, ${alpha})` : `rgba(60, 60, 75, ${alpha * 0.55})`;
+    return dark ? `rgba(220, 220, 232, ${alpha})` : `rgba(150, 150, 150, ${alpha * 0.4})`;
   }
 
   function resize() {
@@ -601,7 +761,11 @@ feedbackForm.addEventListener('submit', (e) => {
     }
 
     if (!prefersReduced) {
-      if (now - lastSpawn > 950 + Math.random() * 1100 && meteors.length < 5) {
+      // Meteor hanya tampil di mode dark
+      if (!dark) {
+        meteors = [];
+        lastSpawn = now;
+      } else if (now - lastSpawn > 950 + Math.random() * 1100 && meteors.length < 5) {
         spawnMeteor();
         lastSpawn = now;
       }

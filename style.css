@@ -1,36 +1,48 @@
 :root {
-  color-scheme: light;
-  --bg: #EAEAEF;
-  --surface: #F4F4F8;
-  --surface-alt: #DFDFE8;
-  --nav-bg: rgba(244, 244, 248, 0.52);
-  --nav-border: rgba(109, 40, 217, 0.22);
-  --ink: #111116;
-  --muted: #565664;
-  --border: #C7C7D4;
-  --accent: #FF4D00;
-  --accent-hover: #E04400;
-  --purple: #6D28D9;
-  --purple-soft: rgba(109, 40, 217, 0.12);
-  --purple-border: rgba(109, 40, 217, 0.42);
-  --orange-soft: rgba(255, 77, 0, 0.14);
-  --shadow-color: #111116;
-  --rope-color: #1B1B24;
-  --strap-edge: #14141D;
-  --strap-body: #1E1E2B;
-  --strap-highlight: #2A2A3B;
-  --strap-stitch: rgba(255, 255, 255, 0.14);
-  --strap-text: rgba(244, 244, 248, 0.92);
-  --strap-shadow: rgba(17, 17, 22, 0.22);
-  --clamp-top: #E3E6EE;
-  --clamp-mid: #B4BAC6;
-  --clamp-bot: #6B717E;
-  --clamp-border: rgba(255, 255, 255, 0.45);
-  --ring-light: #C8CDD8;
-  --hook-bg: #2A2A36;
-  --photo-bg: #D5D5DF;
-  --glare-color: rgba(255, 255, 255, 0.5);
-  --modal-backdrop: rgba(12, 12, 18, 0.85);
+  /* MODE LIGHT: polos, pucat, tanpa warna */
+  --bg: #F5F5F5;
+  --surface: #FAFAFA;
+  --surface-alt: #EDEDED;
+  --nav-bg: rgba(250, 250, 250, 0.85);
+  --nav-border: #DDDDDD;
+  --ink: #3A3A3A;
+  --muted: #8A8A8A;
+  --border: #DDDDDD;
+  --accent: #6E6E6E;
+  --accent-hover: #555555;
+  --purple: #4A4A4A;
+  --purple-soft: rgba(0, 0, 0, 0.05);
+  --purple-border: #CFCFCF;
+  --orange-soft: rgba(0, 0, 0, 0.06);
+  --shadow-color: #D6D6D6;
+  --rope-color: #BDBDBD;
+  --strap-edge: #BDBDBD;
+  --strap-body: #CFCFCF;
+  --strap-highlight: #DADADA;
+  --strap-stitch: rgba(0, 0, 0, 0.08);
+  --strap-text: rgba(60, 60, 60, 0.8);
+  --strap-shadow: rgba(0, 0, 0, 0.08);
+  --clamp-top: #EEEEEE;
+  --clamp-mid: #CCCCCC;
+  --clamp-bot: #A8A8A8;
+  --clamp-border: rgba(255, 255, 255, 0.6);
+  --ring-light: #D0D0D0;
+  --hook-bg: #9E9E9E;
+  --photo-bg: #E6E6E6;
+  --glare-color: rgba(255, 255, 255, 0.4);
+  --modal-backdrop: rgba(40, 40, 40, 0.7);
+}
+
+/* Foto dibuat pucat (hitam-putih) hanya di mode light */
+
+[data-theme="light"] img {
+  filter: grayscale(1) contrast(0.92) brightness(1.04);
+  transition: filter 0.25s ease;
+}
+
+/* Foto ID card sedikit buram di mode light */
+[data-theme="light"] .id-card img {
+  filter: grayscale(1) contrast(0.92) brightness(1.04) blur(1.5px);
 }
 
 [data-theme="dark"] {
@@ -100,7 +112,7 @@ body {
   background-attachment: fixed;
 }
 
-/* PRELOADER MINIMALIS SAAT WEB DIBUKA */
+/* PRELOADER: HUJAN METEOR BESAR (selalu gelap agar meteor terlihat) */
 .page-loader {
   position: fixed;
   inset: 0;
@@ -109,8 +121,12 @@ body {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: var(--bg);
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(109, 40, 217, 0.22), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 90%, rgba(255, 92, 26, 0.08), transparent 70%),
+    #050509;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s ease;
 }
 
 .page-loader.is-done {
@@ -119,47 +135,107 @@ body {
   pointer-events: none;
 }
 
+.loader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.loader-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--fx, 50%) var(--fy, 40%), rgba(157, 107, 255, 0.35), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+.loader-flash.is-on {
+  opacity: 1;
+  transition: opacity 0.05s linear;
+}
+
 .loader-minimal {
+  position: relative;
+  z-index: 2;
   text-align: center;
-  width: min(320px, 100%);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  width: min(640px, 100%);
+  animation: loaderIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes loaderIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
 }
 
 .page-loader.is-done .loader-minimal {
-  transform: translateY(-8px);
+  transform: scale(1.06);
+}
+
+.loader-welcome {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.6rem, 4.2vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #EEEEF4;
+  text-shadow: 0 0 18px rgba(238, 238, 244, 0.25);
+  margin-bottom: 6px;
 }
 
 .loader-name {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  font-size: clamp(2.1rem, 6.4vw, 4rem);
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.15;
-  color: var(--purple);
-  margin-bottom: 10px;
+  line-height: 1.1;
+  background: linear-gradient(90deg, #9D6BFF 0%, #C4A6FF 45%, #FF7338 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(157, 107, 255, 0.55));
+  animation: loaderGlow 1.6s ease-in-out infinite alternate;
+  margin-bottom: 26px;
 }
 
-.loader-caption {
+@keyframes loaderGlow {
+  from { filter: drop-shadow(0 0 10px rgba(157, 107, 255, 0.4)); }
+  to   { filter: drop-shadow(0 0 26px rgba(157, 107, 255, 0.8)); }
+}
+
+.loader-meta {
+  width: min(240px, 70%);
+  margin: 0 auto 8px;
+  display: flex;
+  justify-content: space-between;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.28em;
-  color: var(--muted);
-  margin-bottom: 22px;
+  letter-spacing: 0.08em;
+  color: #9292A4;
+}
+
+.loader-meta #loaderPct {
+  color: #EEEEF4;
 }
 
 .loader-track {
-  width: 170px;
+  width: min(240px, 70%);
   height: 2px;
   margin: 0 auto;
-  background: var(--border);
+  background: rgba(146, 146, 164, 0.25);
   overflow: hidden;
+  border-radius: 2px;
 }
 
 .loader-bar {
   width: 0%;
   height: 100%;
-  background: var(--purple);
+  background: linear-gradient(90deg, #9D6BFF, #FF7338);
+  box-shadow: 0 0 10px rgba(157, 107, 255, 0.8);
   transition: width 0.08s linear;
 }
 

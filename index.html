@@ -27,11 +27,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- ANIMASI LOADING MINIMALIS SAAT WEB DIBUKA -->
+  <!-- ANIMASI LOADING: HUJAN METEOR BESAR -->
   <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Memuat portofolio">
+    <canvas class="loader-canvas" id="loaderCanvas" aria-hidden="true"></canvas>
+    <div class="loader-flash" id="loaderFlash" aria-hidden="true"></div>
     <div class="loader-minimal">
-      <div class="loader-name">Hendriansyah Rusdi</div>
-      <div class="loader-caption">PORTFOLIO LOADING</div>
+      <div class="loader-welcome">Welcome To My</div>
+      <div class="loader-name">Portofolio Website</div>
+      <div class="loader-meta">
+        <span>Loading</span>
+        <span id="loaderPct">0%</span>
+      </div>
       <div class="loader-track">
         <div class="loader-bar" id="loaderBar"></div>
       </div>
